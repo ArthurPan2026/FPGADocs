@@ -1,0 +1,12 @@
+project = "Example"
+version = "1.0"
+languages = ["en"]
+approved = false
+pending = ["editorial review"]
+
+[[books]]
+source = "intro.md"
+title = "Timing review"
+code = "TRM"
+revision = "A"
+lang = "en"
