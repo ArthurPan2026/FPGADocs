@@ -61,8 +61,9 @@ def render(md, root, inputs):
                 out.append(("#chapter" if prev.tag=="h1" else "#heading(level:2)")+"["+inline(t)+"]")
             elif t.content.startswith("::figure "):
                 name,caption=t.content[9:].split(" | ",1)
-                data=read(root,name,inputs)
-                out.append("#figure(image(bytes(("+','.join(map(str,data))+",)),width:100%),caption:"+q(caption)+")")
+                read(root,name,inputs)
+                path=(root/name).resolve().relative_to(root.resolve()).as_posix()
+                out.append("#figure(image("+q("/"+path)+",width:100%),caption:"+q(caption)+")")
             elif prev.type=="paragraph_open" and i>=2 and tokens[i-2].type=="list_item_open":
                 out.append("•  "+inline(t))
             elif prev.type=="paragraph_open" and i>=2 and tokens[i-2].type=="blockquote_open":
@@ -154,7 +155,7 @@ def build(config,out,release=False):
         src=template+"\n#publication("+','.join(map(q,args))+")[\n"+render(md,root,inputs)+"\n]"
         target=out/(name+".pdf")
         cache=out/(name+".json")
-        key=digest(src.encode())
+        key=digest((src+json.dumps(inputs,sort_keys=True)).encode())
         old=json.loads(cache.read_text()) if cache.exists() else {}
         if not target.exists() or key!=old.get("key") or digest(target.read_bytes())!=old.get("sha256"):
             data=typst.compile(src.encode(),root=str(root),timestamp=0)

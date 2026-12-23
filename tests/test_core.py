@@ -34,6 +34,13 @@ revision="A"
         self.config.write_text("approved=true\npending=[]\n"+self.config.read_text())
         with self.assertRaisesRegex(ValueError,"Edition"):
             build(self.config,self.root,True)
+    def test_figure_refresh(self):
+        svg=self.root/"asset.svg"
+        (self.root/"page.md").write_text("# First\n\n::figure asset.svg | Signal flow")
+        def render_color(color):
+            svg.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="3"><rect width="10" height="3" fill="{color}"/></svg>')
+            return next(iter(build(self.config,self.root/"out").values()))["sha256"]
+        self.assertNotEqual(render_color("red"),render_color("blue"))
     def test_source(self):
         (self.root/"v2.md").write_text("## A\n{{x.n}}\n## B\nskip")
         self.assertEqual(expand("::include v2.md | A",self.root,{},{"x":{"n":2}}),"2")
